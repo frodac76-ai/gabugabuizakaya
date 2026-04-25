@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Gabugabu Izakaya | Authentic Japanese Izakaya Experience</title>
+    <!-- Tailwind CSS + Font Awesome + Google Fonts -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Custom Tailwind Config Override untuk dark mode & extended colors -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'izakaya-dark': '#0a0a0a',
+                        'izakaya-red': '#e63946',
+                        'izakaya-warm': '#f4a261',
+                        'izakaya-gold': '#e9c46a',
+                        'izakaya-light': '#fff1e6',
+                    },
+                    fontFamily: {
+                        'sans': ['Inter', 'Montserrat', 'system-ui', 'sans-serif'],
+                        'japanese': ['"Noto Sans JP"', 'Inter', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 1s ease-out forwards',
+                        'fade-up': 'fadeUp 0.8s ease-out forwards',
+                        'glow-pulse': 'glowPulse 2s infinite',
+                        'slow-spin': 'spin 20s linear infinite',
+                    },
+                    keyframes: {
+                        fadeIn: { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
+                        fadeUp: { '0%': { opacity: '0', transform: 'translateY(20px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } },
+                        glowPulse: { '0%, 100%': { textShadow: '0 0 5px rgba(230,57,70,0.5)' }, '50%': { textShadow: '0 0 20px rgba(230,57,70,0.9)' } }
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* custom cursor glow + grain efek premium */
+        * {
+            cursor: none;
+        }
+        body {
+            background-color: #0a0a0a;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+        /* custom cursor */
+        .custom-cursor {
+            width: 32px;
+            height: 32px;
+            border: 2px solid #e63946;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: 0.1s ease;
+            background: rgba(230,57,70,0.15);
+            backdrop-filter: blur(2px);
+        }
+        .cursor-dot {
+            width: 6px;
+            height: 6px;
+            background: #e63946;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: 0.05s linear;
+        }
+        @media (max-width: 768px) {
+            .custom-cursor, .cursor-dot { display: none; }
+            * { cursor: auto; }
+        }
+        /* grain texture */
+        .grain::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+            background-image: url('https://grainy-gradients.vercel.app/grain.webp');
+            opacity: 0.08;
+            background-repeat: repeat;
+        }
+        /* smooth scroll */
+        html {
+            scroll-behavior: smooth;
+        }
+        .hover-glow:hover {
+            box-shadow: 0 0 15px rgba(230,57,70,0.6);
+            transition: all 0.3s ease;
+        }
+        .btn-ripple {
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn-ripple:after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255,255,255,0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.5s, height 0.5s;
+        }
+        .btn-ripple:active:after {
+            width: 300px;
+            height: 300px;
+            opacity: 0;
+        }
+        /* loading screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 99999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            transition: opacity 1s ease, visibility 1s;
+        }
+        .loading-text {
+            color: #e63946;
+            font-family: 'Noto Sans JP', monospace;
+            letter-spacing: 4px;
+            font-weight: 500;
+        }
+        /* parallax & image hover */
+        .menu-card:hover {
+            transform: scale(1.02) translateY(-5px);
+            box-shadow: 0 20px 30px -10px rgba(230,57,70,0.3);
+            transition: all 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+        .gallery-img {
+            transition: transform 0.4s, filter 0.3s;
+        }
+        .gallery-img:hover {
+            transform: scale(1.02);
+            filter: brightness(1.1);
+        }
+        .sticky-nav {
+            backdrop-filter: blur(14px);
+            background: rgba(10,10,10,0.8);
+            border-bottom: 1px solid rgba(230,57,70,0.3);
+        }
+    </style>
+</head>
+<body class="text-white bg-izakaya-dark antialiased grain">
+
+    <!-- Loading Screen Jepang Style -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="text-5xl animate-bounce mb-4">⛩️</div>
+        <div class="loading-text text-xl tracking-widest">Gabugabu Izakaya</div>
+        <div class="w-32 h-1 bg-gray-700 mt-6 rounded-full overflow-hidden">
+            <div class="w-full h-full bg-izakaya-red animate-pulse" style="width: 80%"></div>
+        </div>
+        <p class="text-xs text-gray-400 mt-4"> 一期一会 </p>
+    </div>
+
+    <!-- Custom Cursor -->
+    <div class="custom-cursor"></div>
+    <div class="cursor-dot"></div>
+
+    <!-- Sticky Navbar -->
+    <nav class="sticky-nav fixed top-0 w-full z-50 py-4 px-6 md:px-12 transition-all duration-300">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="text-2xl font-japanese font-bold tracking-wider text-izakaya-red drop-shadow-md">Gabugabu<span class="text-white text-lg"> Izakaya</span></div>
+            <div class="hidden md:flex space-x-8 text-sm font-medium">
+                <a href="#home" class="hover:text-izakaya-red transition">Home</a>
+                <a href="#about" class="hover:text-izakaya-red transition">Story</a>
+                <a href="#menu" class="hover:text-izakaya-red transition">Menu</a>
+                <a href="#gallery" class="hover:text-izakaya-red transition">Ambience</a>
+                <a href="#location" class="hover:text-izakaya-red transition">Access</a>
+                <a href="#testimonials" class="hover:text-izakaya-red transition">Voices</a>
+            </div>
+            <div class="flex gap-3">
+                <a href="#reserve" class="bg-izakaya-red px-5 py-2 rounded-full text-sm font-semibold btn-ripple hover:bg-red-700 transition shadow-lg">予約する</a>
+                <i class="fas fa-bars md:hidden text-2xl cursor-pointer" id="mobileMenuBtn"></i>
+            </div>
+        </div>
+        <!-- Mobile dropdown menu -->
+        <div id="mobileMenu" class="md:hidden hidden flex-col bg-black/90 backdrop-blur-lg mt-4 p-5 rounded-2xl space-y-4 text-center">
+            <a href="#home" class="block py-2 hover:text-izakaya-red">Home</a>
+            <a href="#about" class="block py-2 hover:text-izakaya-red">Story</a>
+            <a href="#menu" class="block py-2 hover:text-izakaya-red">Menu</a>
+            <a href="#gallery" class="block py-2 hover:text-izakaya-red">Ambience</a>
+            <a href="#location" class="block py-2 hover:text-izakaya-red">Access</a>
+            <a href="#testimonials" class="block py-2 hover:text-izakaya-red">Voices</a>
+        </div>
+    </nav>
+
+    <main class="overflow-hidden">
+        <!-- 1. HERO SECTION -->
+        <section id="home" class="relative min-h-screen flex items-center justify-center bg-black" style="background-image: linear-gradient(0deg, rgba(0,0,0,0.75), rgba(0,0,0,0.4)), url('https://images.pexels.com/photos/2609224/pexels-photo-2609224.jpeg?auto=compress&cs=tinysrgb&w=1600'); background-size: cover; background-position: center 30%;">
+            <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/50"></div>
+            <div class="relative z-10 text-center px-6 max-w-4xl mx-auto animate-fade-up">
+                <span class="inline-block px-4 py-1 rounded-full bg-izakaya-red/20 text-izakaya-red text-sm mb-4 backdrop-blur-sm">🍶 ようこそ</span>
+                <h1 class="text-4xl md:text-7xl font-bold leading-tight tracking-tight">Authentic Japanese <br><span class="text-izakaya-red">Izakaya Experience</span> in Town</h1>
+                <p class="text-lg md:text-2xl text-gray-200 mt-6 max-w-2xl mx-auto font-light">Where great food, drinks, and vibes come together — the heart of Tokyo nightlife, now in your city.</p>
+                <div class="flex flex-col sm:flex-row gap-5 justify-center mt-10">
+                    <a href="#reserve" class="bg-izakaya-red hover:bg-red-700 px-8 py-4 rounded-full text-lg font-bold transition transform hover:scale-105 inline-flex items-center justify-center gap-2 btn-ripple shadow-2xl">Reserve Now <i class="fas fa-arrow-right"></i></a>
+                    <a href="#menu" class="border border-white/50 hover:border-izakaya-red hover:bg-izakaya-red/10 px-8 py-4 rounded-full text-lg font-semibold backdrop-blur-sm transition">View Menu</a>
+                </div>
+                <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce">
+                    <i class="fas fa-chevron-down text-2xl text-white/60"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. ABOUT SECTION + Storytelling -->
+        <section id="about" class="py-24 px-6 max-w-7xl mx-auto">
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div class="order-2 md:order-1 space-y-6 animate-fade-up opacity-0" style="animation-delay: 0.1s; animation-fill-mode: forwards;">
+                    <span class="text-izakaya-red uppercase tracking-wider text-sm font-semibold">— Our Story</span>
+                    <h2 class="text-4xl md:text-5xl font-bold leading-tight">Inspired by the lively streets of <span class="text-izakaya-red">Tokyo</span></h2>
+                    <p class="text-gray-300 leading-relaxed">Gabugabu Izakaya bukan sekadar restoran — itu adalah perjalanan ke distrik Shinjuku yang berdenyut. Lahir dari obsesi akan kedamaian malam, lampu lampion, dan gelas sake yang beradu, kami menghadirkan <span class="text-white font-semibold">hangat, intimate & nightlife vibe</span> yang otentik. Tempat nongkrong untuk melepas penat setelah gelap, ditemani yakitori smoky, ramen gurih, dan sake pilihan.</p>
+                    <p class="text-gray-300">“Ichi-go ichi-e — setiap momen adalah pertemuan yang tak terulang.” Mari kita ciptakan kenangan bersama di meja kayu dengan cahaya temaram dan tawa yang tulus.</p>
+                    <div class="flex gap-4 pt-3">
+                        <div><i class="fas fa-utensils text-izakaya-red text-2xl"></i><p class="text-sm">Yakitori Bar</p></div>
+                        <div><i class="fas fa-wine-bottle text-izakaya-red text-2xl"></i><p class="text-sm">Premium Sake</p></div>
+                        <div><i class="fas fa-moon text-izakaya-red text-2xl"></i><p class="text-sm">Late Night</p></div>
+                    </div>
+                </div>
+                <div class="order-1 md:order-2 relative">
+                    <img src="https://images.pexels.com/photos/2921101/pexels-photo-2921101.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Izakaya interior" class="rounded-2xl shadow-2xl border border-white/10 hover-glow transition-transform">
+                    <div class="absolute -bottom-5 -right-5 bg-izakaya-red/90 p-3 rounded-full"><i class="fas fa-crown text-3xl"></i></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. MENU HIGHLIGHT Grid -->
+        <section id="menu" class="bg-black/40 py-24 px-6">
+            <div class="max-w-7xl mx-auto text-center mb-14">
+                <h2 class="text-4xl md:text-5xl font-bold">Signature <span class="text-izakaya-red">Dishes & Drinks</span></h2>
+                <p class="text-gray-400 mt-3 max-w-2xl mx-auto">Dari panggangan tradisional hingga ramen umami</p>
+            </div>
+            <div class="grid sm:grid-cols-2 md:grid-cols-4 gap-8 max-w-7xl mx-auto">
+                <div class="bg-gradient-to-b from-gray-900 to-black rounded-2xl border border-gray-800 p-6 text-center menu-card transition-all">
+                    <div class="text-5xl mb-3">🍢</div>
+                    <h3 class="text-xl font-bold">Yakitori Platter</h3>
+                    <p class="text-gray-400 text-sm mt-2">Tsukune, negima, hati ayam dengan tare spesial</p>
+                </div>
+                <div class="bg-gradient-to-b from-gray-900 to-black rounded-2xl border border-gray-800 p-6 text-center menu-card">
+                    <div class="text-5xl mb-3">🍜</div>
+                    <h3 class="text-xl font-bold">Tonkotsu Ramen</h3>
+                    <p class="text-gray-400 text-sm">Kaldu tulang babi 12 jam, chashu melt-in-mouth</p>
+                </div>
+                <div class="bg-gradient-to-b from-gray-900 to-black rounded-2xl border border-gray-800 p-6 text-center menu-card">
+                    <div class="text-5xl mb-3">🍣</div>
+                    <h3 class="text-xl font-bold">Aburi Salmon</h3>
+                    <p class="text-gray-400 text-sm">Flame-seared salmon with creamy mayo & ikura</p>
+                </div>
+                <div class="bg-gradient-to-b from-gray-900 to-black rounded-2xl border border-gray-800 p-6 text-center menu-card">
+                    <div class="text-5xl mb-3">🍶</div>
+                    <h3 class="text-xl font-bold">Junmai Daiginjo</h3>
+                    <p class="text-gray-400 text-sm">Sake premium, fruity & smooth, served in masu</p>
+                </div>
+            </div>
+            <div class="text-center mt-12">
+                <a href="#" class="inline-block border border-izakaya-red text-izakaya-red hover:bg-izakaya-red hover:text-black px-8 py-3 rounded-full font-semibold transition">Explore Full Menu <i class="fas fa-arrow-right ml-2"></i></a>
+            </div>
+        </section>
+
+        <!-- 4. GALLERY / AMBIENCE (masonry style) -->
+        <section id="gallery" class="py-24 px-6 max-w-7xl mx-auto">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl md:text-5xl font-bold">Feel the <span class="text-izakaya-red">Nightlife of Tokyo</span></h2>
+                <p class="text-gray-400 mt-2">Lampu lampion, malam yang hangat, dan vibe autentik</p>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4 auto-rows-min">
+                <img class="gallery-img rounded-2xl w-full h-64 object-cover border border-white/10" src="#" alt="izakaya interior warm">
+                <img class="gallery-img rounded-2xl w-full h-80 object-cover border border-white/10" src="https://images.pexels.com/photos/317178/pexels-photo-317178.jpeg?auto=compress&cs=tinysrgb&w=600" alt="japanese sake">
+                <img class="gallery-img rounded-2xl w-full h-56 object-cover border border-white/10 row-span-1" src="https://images.pexels.com/photos/2102635/pexels-photo-2102635.jpeg?auto=compress&cs=tinysrgb&w=600" alt="ramen bowl">
+                <img class="gallery-img rounded-2xl w-full h-72 object-cover border border-white/10 col-span-1" src="https://images.pexels.com/photos/2936682/pexels-photo-2936682.jpeg?auto=compress&cs=tinysrgb&w=600" alt="yakitori grilling">
+                <img class="gallery-img rounded-2xl w-full h-64 object-cover border border-white/10 md:col-span-1" src="https://images.pexels.com/photos/2609225/pexels-photo-2609225.jpeg?auto=compress&cs=tinysrgb&w=600" alt="lantern night">
+            </div>
+        </section>
+
+        <!-- 5. LOCATION & MAP + Get Directions -->
+        <section id="location" class="py-20 bg-black/50 px-6">
+            <div class="max-w-7xl mx-auto grid md:grid-cols-2 gap-12 items-center">
+                <div>
+                    <span class="text-izakaya-red text-sm font-semibold tracking-wider">📍 アクセス</span>
+                    <h2 class="text-3xl md:text-4xl font-bold mt-2">Temukan kami di pusat kota</h2>
+                    <div class="mt-6 space-y-3 text-gray-300">
+                        <p><i class="fas fa-map-marker-alt text-izakaya-red w-6"></i> Jl. Branjangan No.1-3, Old Town., Semarang, Indonesia 50714 </p>
+                        <p><i class="fas fa-clock text-izakaya-red w-6"></i> Buka setiap hari: 17:00 - 01:00 WIB (Last order 00:00)</p>
+                        <p><i class="fas fa-phone-alt text-izakaya-red w-6"></i> +62 812 3456 7890</p>
+                    </div>
+                    <a href="https://maps.app.goo.gl/kdft3RR4LKDhyDDh8" target="_blank" class="inline-flex items-center gap-2 bg-izakaya-red mt-8 px-6 py-3 rounded-full font-semibold hover:bg-red-600 transition">Get Directions <i class="fab fa-google-maps"></i></a>
+                </div>
+                <div class="rounded-2xl overflow-hidden border border-izakaya-red/30 shadow-2xl h-64 md:h-80">
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3966.521283806311!2d106.822725!3d-6.2027!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e69f5e1b1b1b1b1%3A0x8b5b5b5b5b5b5b5b!2sSCBD!5e0!3m2!1sen!2sid!4v1650000000000!5m2!1sen!2sid" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" class="grayscale-[0.2]"></iframe>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. TESTIMONIAL SECTION (dummy realistic, premium card) -->
+        <section id="testimonials" class="py-24 px-6 max-w-7xl mx-auto">
+            <div class="text-center mb-14">
+                <h2 class="text-4xl md:text-5xl font-bold">Pelanggan <span class="text-izakaya-red">Berbicara</span></h2>
+                <p class="text-gray-400">Vibes terbaik untuk hangout malam</p>
+            </div>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="bg-white/5 backdrop-blur-sm p-6 rounded-2xl border border-gray-700 hover:border-izakaya-red/50 transition">
+                    <i class="fas fa-quote-left text-izakaya-red text-3xl"></i>
+                    <p class="mt-4 text-gray-200">“Saking autentiknya, serasa lagi di Golden Gai! Lighting temaram, sake-nya juara, yakitori lembut. Will come back!”</p>
+                    <div class="flex items-center gap-3 mt-6"><div class="w-10 h-10 rounded-full bg-izakaya-red flex items-center justify-center font-bold">AM</div><div><p class="font-bold">Ardian M.</p><div class="text-yellow-400 text-xs">★ ★ ★ ★ ★</div></div></div>
+                </div>
+                <div class="bg-white/5 backdrop-blur-sm p-6 rounded-2xl border border-gray-700 hover:border-izakaya-red/50 transition">
+                    <i class="fas fa-quote-left text-izakaya-red text-3xl"></i>
+                    <p class="mt-4 text-gray-200">“Ramen kaldu babi kental + vibe live music mellow. Perfect date night spot. Gabugabu truly hidden gem.”</p>
+                    <div class="flex items-center gap-3 mt-6"><div class="w-10 h-10 rounded-full bg-izakaya-red flex items-center justify-center font-bold">LS</div><div><p class="font-bold">Laras S.</p><div class="text-yellow-400 text-xs">★ ★ ★ ★ ★</div></div></div>
+                </div>
+                <div class="bg-white/5 backdrop-blur-sm p-6 rounded-2xl border border-gray-700 hover:border-izakaya-red/50 transition">
+                    <i class="fas fa-quote-left text-izakaya-red text-3xl"></i>
+                    <p class="mt-4 text-gray-200">“Izakaya terlengkap di Jakarta! Sake tasting, sushinya fresh, staff ramah. Langsung jadi langganan.”</p>
+                    <div class="flex items-center gap-3 mt-6"><div class="w-10 h-10 rounded-full bg-izakaya-red flex items-center justify-center font-bold">RT</div><div><p class="font-bold">Raka T.</p><div class="text-yellow-400 text-xs">★ ★ ★ ★ ★</div></div></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. CTA SECTION (CLOSING) -->
+        <section id="reserve" class="py-24 px-6 relative">
+            <div class="max-w-4xl mx-auto text-center bg-gradient-to-r from-black/90 to-izakaya-red/20 backdrop-blur-lg rounded-3xl p-12 border border-izakaya-red/40 shadow-2xl">
+                <h2 class="text-3xl md:text-5xl font-bold mb-4">Ready to <span class="text-izakaya-red animate-glow-pulse">Izakaya Night?</span></h2>
+                <p class="text-lg text-gray-200 mb-8">Jangan lewatkan malam yang penuh tawa, rasa, dan cerita. Booking meja sekarang sebelum kehabisan spot!</p>
+                <a href="https://wa.me//6285219871342" class="bg-izakaya-red hover:bg-red-700 px-10 py-4 rounded-full text-xl font-bold inline-flex gap-2 items-center transition transform hover:scale-105 btn-ripple">Book Your Table Now <i class="fas fa-calendar-check"></i></a>
+                <p class="text-sm text-gray-400 mt-6">Atau kunjungi langsung — walk-in selalu welcome ✨</p>
+            </div>
+        </section>
+
+        <!-- 8. FOOTER -->
+        <footer class="border-t border-gray-800 py-12 px-6 bg-black/70">
+            <div class="max-w-7xl mx-auto grid md:grid-cols-4 gap-8">
+                <div><h3 class="text-2xl font-japanese text-izakaya-red">Gabugabu</h3><p class="text-gray-500 text-sm mt-2">Izakaya & Dining Bar</p></div>
+                <div><h4 class="font-bold">Jam Operasional</h4><p class="text-gray-400 text-sm">17:00 - 01:00 (Daily)<br> Kitchen last order 00:00</p></div>
+                <div><h4 class="font-bold">Kontak</h4><p class="text-gray-400 text-sm">+62 852-1987-1342<br> hello@gabugabu.com</p></div>
+                <div><h4 class="font-bold">Ikuti Kami</h4><div class="flex gap-4 mt-2"><a href="https://www.instagram.com/gabugabuizakaya" target="_blank" class="text-2xl hover:text-izakaya-red"><i class="fab fa-instagram"></i></a><a href="#" class="text-2xl hover:text-izakaya-red"><i class="fab fa-tiktok"></i></a></div></div>
+            </div>
+            <div class="text-center text-gray-600 text-xs mt-12 border-t border-gray-800 pt-6">© 2025 Gabugabu Izakaya — Authentic Japanese Izakaya | 一期一会</div>
+        </footer>
+    </main>
+
+    <script>
+        // loading screen menghilang
+        window.addEventListener("load", () => {
+            const loader = document.getElementById('loadingScreen');
+            setTimeout(() => {
+                loader.style.opacity = '0';
+                setTimeout(() => { loader.style.display = 'none'; }, 800);
+            }, 800);
+        });
+        // custom cursor movement
+        const cursor = document.querySelector('.custom-cursor');
+        const dot = document.querySelector('.cursor-dot');
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+            dot.style.left = e.clientX + 'px';
+            dot.style.top = e.clientY + 'px';
+        });
+        // mobile menu toggle
+        const menuBtn = document.getElementById('mobileMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        menuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+        // smooth scroll untuk semua anchor
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e){
+                const targetId = this.getAttribute('href');
+                if(targetId === "#" || targetId === "") return;
+                const targetElement = document.querySelector(targetId);
+                if(targetElement){
+                    e.preventDefault();
+                    targetElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    if(!mobileMenu.classList.contains('hidden')) mobileMenu.classList.add('hidden');
+                }
+            });
+        });
+        // parallax simple + fade animation on scroll
+        const faders = document.querySelectorAll('.animate-fade-up');
+        const appearOptions = { threshold: 0.2, rootMargin: "0px 0px -50px 0px" };
+        const appearOnScroll = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if(entry.isIntersecting){
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, appearOptions);
+        faders.forEach(fader => { fader.style.opacity = '0'; fader.style.transform = 'translateY(20px)'; appearOnScroll.observe(fader); });
+    </script>
+</body>
+</html>
